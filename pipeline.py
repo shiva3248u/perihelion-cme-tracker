@@ -25,20 +25,30 @@ def load_api_key(filepath: str = "api_key.txt") -> str:
     )
 
 
-def _request_with_retry(endpoint: str, params: dict, max_retries: int = 3) -> list:
+def _request_with_retry(endpoint: str, params: dict, max_retries: int = 5) -> list:
     url = f"{BASE_URL}/{endpoint}"
+    headers = {"User-Agent": "perihelion-cme-tracker/1.0", "Connection": "close"}
+
     for attempt in range(max_retries):
-        resp = requests.get(url, params=params, timeout=30)
+        try:
+            resp = requests.get(url, params=params, headers=headers, timeout=60)
+        except requests.exceptions.RequestException as err:
+            wait = 5 * (attempt + 1)
+            print(f"[Network error: {err.__class__.__name__}] Retrying in {wait}s ({attempt + 1}/{max_retries})...")
+            time.sleep(wait)
+            continue
+
         if resp.status_code == 200:
             data = resp.json()
             return data if isinstance(data, list) else []
-        if resp.status_code == 429:
+        if resp.status_code in (429, 500, 502, 503, 504):
             wait = 10 * (attempt + 1)
-            print(f"[429 Rate Limit] Waiting {wait}s before retry...")
+            print(f"[HTTP {resp.status_code}] Waiting {wait}s before retry ({attempt + 1}/{max_retries})...")
             time.sleep(wait)
         else:
             raise RuntimeError(f"DONKI API error {resp.status_code}: {resp.text[:200]}")
-    raise RuntimeError("Exceeded max retries due to rate limiting.")
+
+    raise RuntimeError(f"Failed to fetch {endpoint} after {max_retries} attempts.")
 
 
 def _iter_date_chunks(start_date: str, end_date: str, chunk_days: int = 30):
@@ -154,7 +164,6 @@ def save_to_sqlite(df: pd.DataFrame, db_path: str = DB_PATH) -> None:
 
 if __name__ == "__main__":
     os.makedirs("data", exist_ok=True)
-    # Test run: one full month (update dates to cover your adopted storm's month)
     start_date, end_date = "2024-05-01", "2024-05-31"
     df_month = fetch_donki_cmes(start_date, end_date)
     out_csv = f"data/donki_cmes_{start_date}_to_{end_date}.csv"
