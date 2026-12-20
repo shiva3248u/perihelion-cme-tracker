@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Secrets & NASA API key
+api_key.txt
+.env
+.streamlit/secrets.toml
+
+# Local databases & editor files
+*.db
+*.sqlite3
+.vscode/
+.DS_Store
