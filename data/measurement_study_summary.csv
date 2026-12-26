@@ -1,0 +1,4 @@
+CME,PA (deg),Trial 1 (km/s),Trial 2 (km/s),Trial 3 (km/s),Mean Speed (km/s),Std Dev ddof=1 (km/s),Mean Single-Fit Err (km/s),CDAW Speed (km/s),Diff vs CDAW (km/s),Diff (%)
+2024-05-09_adopted,240.0,1031.0,1226.8,1115.8,1124.6,98.2,33.5,1280.0,-155.4,-12.1
+2024-01-11_mod,32.0,605.8,606.9,609.3,607.3,1.8,18.9,574.0,33.3,5.8
+2024-01-06_slow,61.0,354.9,342.0,345.5,347.5,6.7,12.1,368.0,-20.5,-5.6
